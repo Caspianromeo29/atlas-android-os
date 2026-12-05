@@ -25,7 +25,7 @@ class HostTests(unittest.TestCase):
         self.assertEqual(len(p.evaluate(dict(self.good, os="Windows", missing=["repo", "java"]))), 3)
 
     def test_collect_does_not_probe_kvm_for_compile(self):
-        with patch.object(p.os, "access") as access:
+        with patch.object(p.shutil, "which", return_value="/mock/bin/tool"), patch.object(p.os, "access") as access:
             p.collect(".", boot=False)
             access.assert_not_called()
 
