@@ -25,7 +25,11 @@ cd "$AOSP"
 set +u
 # shellcheck disable=SC1091
 source build/envsetup.sh
-lunch "${PRODUCT}-${RELEASE}-${VARIANT}" 2>&1 | tee "$LOGDIR/${PRODUCT}-lunch.log"
+if ! lunch "${PRODUCT}-${RELEASE}-${VARIANT}" >"$LOGDIR/${PRODUCT}-lunch.log" 2>&1; then
+  cat "$LOGDIR/${PRODUCT}-lunch.log" >&2
+  exit 1
+fi
+cat "$LOGDIR/${PRODUCT}-lunch.log"
 set -u
 printf 'Building %s against android-16.0.0_r4
 ' "$PRODUCT"

@@ -26,20 +26,32 @@ ADB="$HOST_OUT/bin/adb"
 EV="$AOSP/atlas-evidence/${PRODUCT}-boot"
 mkdir -p "$EV"
 "$LAUNCH" --daemon --report_anonymous_usage_stats=n --system_image_dir="$OUT" 2>&1 | tee "$EV/launcher.log"
+# Only address an explicit local VM endpoint; never select a USB device implicitly.
+SERIAL="${ATLAS_CF_ADB_SERIAL:-127.0.0.1:6520}"
+[[ "$SERIAL" =~ ^127\.0\.0\.1:[0-9]+$ ]] || { echo 'Set a loopback Cuttlefish ADB endpoint only.' >&2; exit 2; }
+"$ADB" connect "$SERIAL"
+VM=("$ADB" -s "$SERIAL")
+timeout 180 "${VM[@]}" wait-for-device
+case "$PRODUCT" in
+  atlas_cf_arm64_only_phone) EXPECTED_MODEL='Atlas OS Virtual Device ARM64' ;;
+  atlas_cf_x86_64_only_phone) EXPECTED_MODEL='Atlas OS Virtual Device x86_64' ;;
+esac
+ACTUAL_MODEL="$("${VM[@]}" shell getprop ro.product.model | tr -d '\r')"
+[ "$ACTUAL_MODEL" = "$EXPECTED_MODEL" ] || { echo "Unexpected VM model: $ACTUAL_MODEL" >&2; exit 1; }
 for n in 1 2 3; do
-  if [ "$n" -gt 1 ]; then "$ADB" reboot; sleep 5; fi
-  timeout 180 "$ADB" wait-for-device
+  if [ "$n" -gt 1 ]; then "${VM[@]}" reboot; sleep 5; fi
+  timeout 180 "${VM[@]}" wait-for-device
   pass=0
   for attempt in $(seq 1 90); do
-    state="$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '' || true)"
+    state="$("${VM[@]}" shell getprop sys.boot_completed 2>/dev/null | tr -d '' || true)"
     if [ "$state" = 1 ]; then pass=1; break; fi
     sleep 2
   done
   [ "$pass" = 1 ] || { echo "BOOT FAIL $n/3" | tee -a "$EV/summary.log"; exit 1; }
   echo "BOOT PASS $n/3" | tee -a "$EV/summary.log"
 done
-"$ADB" shell getprop ro.product.model | tee "$EV/model.txt"
-"$ADB" shell getenforce | tee "$EV/selinux.txt"
-"$ADB" logcat -d > "$EV/logcat.txt" || true
+"${VM[@]}" shell getprop ro.product.model | tee "$EV/model.txt"
+"${VM[@]}" shell getenforce | tee "$EV/selinux.txt"
+"${VM[@]}" logcat -d > "$EV/logcat.txt" || true
 printf 'Virtual boot verification completed. Evidence: %s
 ' "$EV"

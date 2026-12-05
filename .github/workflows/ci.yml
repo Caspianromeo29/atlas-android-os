@@ -19,3 +19,5 @@ jobs:
       - name: Verify tracked shell scripts
         run: |
           for f in tools/*.sh; do bash -n "$f"; done
+      - name: Test build shell state with mock AOSP
+        run: python3 tests/static/test_build_shell.py

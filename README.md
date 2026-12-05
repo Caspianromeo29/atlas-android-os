@@ -9,6 +9,7 @@
 ![Development](https://img.shields.io/badge/development-source%20preview-blue)
 ![Base](https://img.shields.io/badge/base-Android%2016-blue)
 ![Architecture](https://img.shields.io/badge/architecture-ARM64-informational)
+![Static checks](https://github.com/Caspianromeo29/atlas-android-os/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/license-Apache--2.0-green)
 
 </div>
@@ -27,6 +28,18 @@ This repository is a **Developer Preview (source only)**, intended for engineers
 who can build AOSP, investigate integration issues and contribute validation
 results. The first compiled image and boot results are still pending; no
 installable release is available.
+
+## Why Atlas OS?
+
+Atlas OS aims to make Android platform experimentation approachable by keeping
+Atlas-specific source small, hardware-neutral and independently reviewable.
+Rather than shipping separate ROM trees for each device, it explores a shared
+system layer, explicit upstream inheritance, and evidence-driven portability.
+
+These are design goals, not claims of unique features already delivered.
+The immediate milestone is the first reproducible Android 16 build and boot
+record. Follow the [open engineering tasks](https://github.com/Caspianromeo29/atlas-android-os/issues)
+to help establish that foundation.
 
 ## Project focus
 
