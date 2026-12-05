@@ -57,7 +57,10 @@ jobs:
           printf 'ATLAS_AOSP_DIR=%s\n' "$work" >> "$GITHUB_ENV"
           printf 'Atlas commit: %s\nTarget: %s\nStage: %s\n' "$GITHUB_SHA" "$ATLAS_TARGET" "$ATLAS_STAGE" > "$evidence/run.txt"
       - name: Host preflight
-        run: tools/preflight.sh "$ATLAS_AOSP_DIR" 2>&1 | tee "$ATLAS_CI_EVIDENCE/preflight.log"
+        run: |
+          set -euo pipefail
+          [ "$(uname -m)" = x86_64 ] || { echo "This CI workflow currently requires an x86-64 runner."; exit 1; }
+          tools/preflight.sh "$ATLAS_AOSP_DIR" 2>&1 | tee "$ATLAS_CI_EVIDENCE/preflight.log"
       - name: Repository tests
         run: |
           python3 tests/static/check.py

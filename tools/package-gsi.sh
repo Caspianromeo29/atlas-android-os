@@ -4,9 +4,24 @@ set -euo pipefail
 AOSP="${ATLAS_AOSP_DIR:-$HOME/atlas-work/aosp}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUTDIR="${1:-$ROOT/dist}"
-IMAGE="$AOSP/out/target/product/generic_arm64/system.img"
-# On some AOSP revisions PRODUCT_OUT may differ; use get_build_var if needed.
-[ -s "$IMAGE" ] || { echo "Missing $IMAGE; find actual output via get_build_var PRODUCT_OUT" >&2; exit 1; }
+mkdir -p "$OUTDIR"
+OUTDIR="$(realpath "$OUTDIR")"
+[ -f "$AOSP/build/envsetup.sh" ] || { echo 'Missing AOSP checkout' >&2; exit 1; }
+cd "$AOSP"
+set +u
+source build/envsetup.sh
+lunch "atlas_gsi_arm64-${ATLAS_RELEASE:-trunk_staging}-${ATLAS_VARIANT:-userdebug}" >/dev/null
+OUT="$(get_build_var PRODUCT_OUT)"
+set -u
+[ -n "$OUT" ] || { echo 'PRODUCT_OUT is empty' >&2; exit 1; }
+IMAGE="$(realpath -e "$OUT/system.img")"
+[ -s "$IMAGE" ] || { echo "Missing $IMAGE" >&2; exit 1; }
+# Refuse to package an unrelated/stale image sharing the generic output path.
+EVIDENCE="$AOSP/atlas-evidence/atlas_gsi_arm64-system.sha256"
+[ -s "$EVIDENCE" ] || { echo 'Missing recorded Atlas GSI build hash; run tools/build.sh gsi first.' >&2; exit 1; }
+read -r expected _ < "$EVIDENCE"
+actual="$(sha256sum "$IMAGE")"
+[ "${actual%% *}" = "$expected" ] || { echo 'Image differs from recorded Atlas GSI build.' >&2; exit 1; }
 mkdir -p "$OUTDIR"
 DEST="$OUTDIR/atlas-gsi-arm64-UNVERIFIED.img.xz"
 xz -T0 -6 -c "$IMAGE" > "$DEST"

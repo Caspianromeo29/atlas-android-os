@@ -52,3 +52,9 @@ For a manually dispatched GitHub Actions build, see [Cloud and dedicated-runner 
 ## Read-only host preflight
 
 Run `./tools/preflight.sh /path/to/existing/build-directory` before a fresh checkout. Add `--boot` only when checking a dedicated virtual boot host. It reports resource and tool checks without requiring AOSP or modifying the host. Run `python3 tests/static/test_preflight.py` for the mocked checks.
+
+## Setup and revision guard
+
+Run `tools/install-prereqs.sh` to print suggested host setup commands. It does not execute package installation. Before staging, the manifest repository HEAD must match the pinned tag android-16.0.0_r4. If a shallow manifest checkout lacks the tag, fetch it from the official manifest remote, verify it, and retry. This guard is not proof that every checked-out project matches the manifest; retain `repo manifest -r` for build evidence.
+
+ARM64 Linux is accepted by the host preflight for experimental native Cuttlefish development; the dedicated CI build remains x86-64. Native ARM64 AOSP compilation support must be checked independently. The packaging helper resolves PRODUCT_OUT via lunch and requires the recorded Atlas GSI image hash.

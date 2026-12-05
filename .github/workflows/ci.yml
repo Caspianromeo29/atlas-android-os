@@ -28,3 +28,5 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/atlas-schema-venv"
           "$RUNNER_TEMP/atlas-schema-venv/bin/python" -m pip install jsonschema==4.23.0
           "$RUNNER_TEMP/atlas-schema-venv/bin/python" tests/static/test_gsi_evidence.py
+      - name: Test ADB retry, manifest guard and packaging
+        run: python3 tests/static/test_review_fixes.py

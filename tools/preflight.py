@@ -9,6 +9,7 @@ from pathlib import Path
 
 MIN_DISK = 400_000_000_000
 MIN_RAM = 32_000_000_000
+SUPPORTED_ARCHES = {"x86_64", "aarch64", "arm64"}
 REQUIRED = ("git", "repo", "python3", "rsync", "curl", "java", "make", "sha256sum", "realpath")
 
 def collect(path, boot=False):
@@ -26,8 +27,8 @@ def collect(path, boot=False):
 
 def evaluate(info, boot=False):
     errors = []
-    if info["os"] != "Linux" or info["arch"] != "x86_64":
-        errors.append("This build recipe requires x86-64 Linux.")
+    if info["os"] != "Linux" or info["arch"] not in SUPPORTED_ARCHES:
+        errors.append("Host requires Linux x86-64 or ARM64; detected {os} {arch}.".format(**info))
     if info["disk"] < MIN_DISK:
         errors.append("Need at least 400 GB free for a fresh AOSP checkout and build.")
     if info["ram"] < MIN_RAM:
@@ -55,6 +56,8 @@ def main():
         print("FAIL: " + error, file=sys.stderr)
     if not errors:
         print("Host preflight passed; Android build remains a separate test.")
+        if info["arch"] != "x86_64":
+            print("ARM64 host support is experimental; verify native AOSP host tools before compiling.")
     return int(bool(errors))
 
 if __name__ == "__main__":

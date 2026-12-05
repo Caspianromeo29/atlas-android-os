@@ -13,3 +13,7 @@ These establish that the immediate product paths exist; they do not establish th
 ## Remaining checks
 
 On a synchronized checkout, stage Atlas and run lunch for all three Atlas targets. Inspect PRODUCT_DEVICE, PRODUCT_NAME, relevant GSI image flags and architecture with get_build_var. For each target run m nothing and retain the output, the pinned manifest, and source commit hashes. Review conditional product-name checks in inherited files. This source-path review is partial; issue #2 remains open until configuration correctness is established.
+
+## Review corrections
+
+The supplied code review identifies the aosp_arm64 product-name conditional. Atlas explicitly restores the release inheritance, relaxed artifact-path setting, source module preference, and Soong system image settings for its renamed GSI. The ARM64 Cuttlefish alias explicitly follows the upstream release-controlled Soong-only mode. Legacy PRODUCT_FULL_TREBLE_OVERRIDE and PRODUCT_COMPATIBLE_PROPERTY_OVERRIDE are deliberately not set: newer AOSP config marks them obsolete (see https://android.googlesource.com/platform/build/+/main/core/config.mk). GSI release configuration is the correct place to inherit compatibility policy. Exact tagged leaf sources remained inaccessible to this review; validate these assumptions with the pinned checkout, lunch, m nothing, and actual image checks. Do not claim Treble conformance from these edits.

@@ -14,6 +14,14 @@ class HostTests(unittest.TestCase):
     def test_compile_needs_no_kvm(self):
         self.assertEqual(p.evaluate(self.good), [])
 
+    def test_arm64_hosts(self):
+        for arch in ("aarch64", "arm64"):
+            self.assertEqual(p.evaluate(dict(self.good, arch=arch)), [])
+            self.assertEqual(p.evaluate(dict(self.good, arch=arch, kvm=True), boot=True), [])
+
+    def test_unknown_arch(self):
+        self.assertTrue(p.evaluate(dict(self.good, arch="riscv64")))
+
     def test_boot_needs_kvm(self):
         self.assertTrue(p.evaluate(self.good, boot=True))
         self.assertEqual(p.evaluate(dict(self.good, kvm=True), boot=True), [])
