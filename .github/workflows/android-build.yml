@@ -1,0 +1,112 @@
+name: Android 16 source build
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Build target
+        type: choice
+        options: [gsi, cf]
+        default: gsi
+      stage:
+        description: Validation stage (graph first is recommended)
+        type: choice
+        options: [graph, image]
+        default: graph
+      upload_image:
+        description: Upload system.img (may incur artifact storage charges)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atlas-source-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Do not run contributor code automatically on dedicated infrastructure.
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: ${{ vars.ATLAS_RUNNER_LABEL || 'atlas-aosp' }}
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: bash
+    env:
+      ATLAS_TARGET: ${{ inputs.target }}
+      ATLAS_STAGE: ${{ inputs.stage }}
+      ATLAS_BUILD_ROOT: ${{ vars.ATLAS_BUILD_ROOT }}
+      ATLAS_JOBS: "8"
+      ATLAS_SYNC_JOBS: "8"
+      ATLAS_RELEASE: trunk_staging
+      ATLAS_VARIANT: userdebug
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Initialize evidence and isolated workspace
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/atlas-evidence-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$evidence"
+          printf 'ATLAS_CI_EVIDENCE=%s\n' "$evidence" >> "$GITHUB_ENV"
+          root="${ATLAS_BUILD_ROOT:-$RUNNER_TEMP/atlas-builds}"
+          mkdir -p "$root"
+          work="$(mktemp -d "$root/run-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-XXXXXX")"
+          printf 'ATLAS_AOSP_DIR=%s\n' "$work" >> "$GITHUB_ENV"
+          printf 'Atlas commit: %s\nTarget: %s\nStage: %s\n' "$GITHUB_SHA" "$ATLAS_TARGET" "$ATLAS_STAGE" > "$evidence/run.txt"
+      - name: Host preflight
+        run: tools/preflight.sh "$ATLAS_AOSP_DIR" 2>&1 | tee "$ATLAS_CI_EVIDENCE/preflight.log"
+      - name: Repository tests
+        run: |
+          python3 tests/static/check.py
+          python3 tests/static/test_build_shell.py
+      - name: Initialize and synchronize Android source
+        run: |
+          set -euo pipefail
+          cd "$ATLAS_AOSP_DIR"
+          repo init -u https://android.googlesource.com/platform/manifest -b refs/tags/android-16.0.0_r4 --depth=1 2>&1 | tee "$ATLAS_CI_EVIDENCE/init.log"
+          repo sync -c -j"$ATLAS_SYNC_JOBS" --fail-fast 2>&1 | tee "$ATLAS_CI_EVIDENCE/sync.log"
+          repo manifest -r -o "$ATLAS_CI_EVIDENCE/aosp-manifest.xml"
+      - name: Build graph or Android image
+        run: |
+          set -euo pipefail
+          if [ "$ATLAS_STAGE" = graph ]; then export ATLAS_GRAPH_ONLY=1; else export ATLAS_GRAPH_ONLY=0; fi
+          tools/bootstrap.sh --target "$ATLAS_TARGET" --skip-sync 2>&1 | tee "$ATLAS_CI_EVIDENCE/build-console.log"
+      - name: Record image path
+        id: image
+        if: inputs.stage == 'image'
+        run: |
+          set -euo pipefail
+          case "$ATLAS_TARGET" in
+            gsi) product=atlas_gsi_arm64 ;;
+            cf) product=atlas_cf_x86_64_only_phone ;;
+            *) exit 2 ;;
+          esac
+          image="$(cat "$ATLAS_AOSP_DIR/atlas-evidence/$product-system.path")"
+          [ -s "$image" ]
+          printf 'path=%s\n' "$image" >> "$GITHUB_OUTPUT"
+      - name: Collect logs and hashes
+        if: always() && env.ATLAS_CI_EVIDENCE != ''
+        run: |
+          if [ -d "${ATLAS_AOSP_DIR:-/nonexistent}/atlas-evidence" ]; then
+            cp -a "$ATLAS_AOSP_DIR/atlas-evidence/." "$ATLAS_CI_EVIDENCE/"
+          fi
+      - name: Upload build evidence
+        if: always() && env.ATLAS_CI_EVIDENCE != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-build-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.ATLAS_CI_EVIDENCE }}
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Upload system image
+        if: success() && inputs.stage == 'image' && inputs.upload_image
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-${{ inputs.target }}-system-${{ github.run_id }}
+          path: ${{ steps.image.outputs.path }}
+          compression-level: 1
+          retention-days: 3
+          if-no-files-found: error

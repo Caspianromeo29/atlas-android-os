@@ -119,6 +119,7 @@ technical validation record.
 | --- | --- |
 | [Architecture](docs/ARCHITECTURE.md) | System design and target separation |
 | [Build guide](docs/BUILD.md) | Host setup and build commands |
+| [Cloud builds](docs/CLOUD-BUILD.md) | Manual GitHub Actions build on dedicated infrastructure |
 | [Compatibility](docs/COMPATIBILITY.md) | Hardware requirements and test reporting |
 | [Release engineering](docs/RELEASES.md) | Evidence and release requirements |
 | [Security](SECURITY.md) | Responsible reporting and security principles |

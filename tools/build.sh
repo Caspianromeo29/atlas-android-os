@@ -34,10 +34,16 @@ set -u
 printf 'Building %s against android-16.0.0_r4
 ' "$PRODUCT"
 m nothing 2>&1 | tee "$LOGDIR/${PRODUCT}-graph.log"
+if [ "${ATLAS_GRAPH_ONLY:-0}" = 1 ]; then
+  echo "Build graph completed; image compilation was not requested."
+  exit 0
+fi
 m -j"$JOBS" "$@" 2>&1 | tee "$LOGDIR/${PRODUCT}-build.log"
 set +u
 OUT="$(get_build_var PRODUCT_OUT)"
 set -u
 [ -s "$OUT/system.img" ] || { echo "Missing expected system image: $OUT/system.img" >&2; exit 1; }
-sha256sum "$OUT/system.img" | tee "$LOGDIR/${PRODUCT}-system.sha256"
+IMAGE="$(realpath "$OUT/system.img")"
+sha256sum "$IMAGE" | tee "$LOGDIR/${PRODUCT}-system.sha256"
+printf '%s\n' "$IMAGE" > "$LOGDIR/${PRODUCT}-system.path"
 echo "Built image in $OUT (not boot-verified)"

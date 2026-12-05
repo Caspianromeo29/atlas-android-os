@@ -44,3 +44,7 @@ and compare the configuration against AOSP `android-16.0.0_r4`.
 
 Please report results with the source revision, target and sanitized logs.
 No physical-device driver support can be inferred from a virtual build.
+
+## Dedicated build infrastructure
+
+For a manually dispatched GitHub Actions build, see [Cloud and dedicated-runner builds](CLOUD-BUILD.md). Use graph-only validation before full image compilation. No runner is provisioned by the repository.
