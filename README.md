@@ -2,104 +2,121 @@
 
 # Atlas OS
 
-**An experimental, general-purpose Android 16 distribution.**
+**A developer-focused, general-purpose operating system project based on Android 16.**
 
-*AOSP foundation · ARM64 Generic System Image · Cuttlefish virtual device · reproducible build tooling*
+*AOSP foundation · ARM64 Generic System Image · Cuttlefish virtual development*
 
-![Status](https://img.shields.io/badge/status-pre--alpha-orange)
-![Base](https://img.shields.io/badge/base-AOSP%20Android%2016-blue)
+![Development](https://img.shields.io/badge/development-source%20preview-blue)
+![Base](https://img.shields.io/badge/base-Android%2016-blue)
 ![Architecture](https://img.shields.io/badge/architecture-ARM64-informational)
 ![License](https://img.shields.io/badge/license-Apache--2.0-green)
 
 </div>
 
-> [!IMPORTANT]
-> **This repository is an uncompiled source scaffold, not a downloadable operating system.**
-> No Atlas OS build, virtual boot, or physical-device compatibility has been verified.
-> The base revision and target-specific paths must be validated against a real AOSP checkout.
-
 ## Overview
 
-Atlas OS is an open-source project exploring how to package a clean Android-based
-system layer for multiple compatible devices. It builds on the Android Open Source
-Project (AOSP) and keeps common system configuration separate from hardware-specific
-boot, kernel, and vendor components.
+Atlas OS explores a modular approach to Android distribution development. Built
+around the Android Open Source Project (AOSP), its architecture separates a
+common system layer from the kernel, boot chain and vendor interfaces required
+by individual hardware platforms.
 
-**The system is generic, not universal.** An ARM64 Treble GSI can potentially use
-compatible hardware interfaces already provided by a device's stock vendor image.
-It cannot provide missing proprietary drivers, unlock a bootloader, or guarantee
-that every ARM64 device will boot.
+The goal is to provide a transparent foundation for developers interested in
+Android portability, system integration and reproducible builds.
+
+This repository is a **Developer Preview (source only)**, intended for engineers
+who can build AOSP, investigate integration issues and contribute validation
+results. The first compiled image and boot results are still pending; no
+installable release is available.
+
+## Project focus
+
+- A hardware-neutral common product layer.
+- An ARM64 Project Treble Generic System Image (GSI) target.
+- Independent Cuttlefish virtual targets for framework development.
+- Build automation, offline consistency checks and reproducible evidence collection.
+- A contribution-driven approach to platform and device validation.
 
 ## Build targets
 
-| Target | Purpose | Hardware dependencies | Verification |
-| --- | --- | --- | --- |
-| `atlas_gsi_arm64` | Android 16-based ARM64 GSI | Compatible stock vendor, kernel, and boot chain | Not built or booted |
-| `atlas_cf_arm64_only_phone` | ARM64 Cuttlefish virtual development | ARM64 KVM host | Not built or booted |
-| `atlas_cf_x86_64_only_phone` | x86_64 virtual development fallback | x86_64 KVM host | Not built or booted |
+| Target | Purpose | Requirements |
+| --- | --- | --- |
+| `atlas_gsi_arm64` | Generic Android system image | ARM64 device with compatible vendor, kernel and boot chain |
+| `atlas_cf_arm64_only_phone` | ARM64 virtual development | ARM64 KVM host for boot testing |
+| `atlas_cf_x86_64_only_phone` | x86-64 virtual development | x86-64 KVM host for boot testing |
 
-Virtual targets enable framework testing; the GSI is a distinct generic-system product.
-Successful Cuttlefish boots do **not** prove compatibility with physical devices.
+Generic does not mean universal: physical compatibility depends on the device's
+existing hardware interfaces and boot policies. Virtual testing and physical
+device validation are separate milestones.
 
-## Quick start
+## Get started
 
-The scripts require a Linux machine with enough CPU, memory, storage, network access,
-and the official Android `repo` tool. The reference AOSP revision is
-`android-16.0.0_r4`, subject to upstream availability and compatibility validation.
+Use a dedicated Linux AOSP build host with adequate memory, storage, internet
+access and the Android `repo` tool. The reference AOSP revision is
+`android-16.0.0_r4`.
 
 ```bash
-# Validate this repository without downloading AOSP.
+git clone https://github.com/Caspianromeo29/atlas-android-os.git
+cd atlas-android-os
+
+# Run repository-level consistency checks.
 python3 tests/static/check.py
 
-# Set up a separate AOSP source checkout (large download).
+# Attempt the ARM64 GSI build.
 ./tools/bootstrap.sh --target gsi
 
-# With a suitable KVM-capable host, virtual builds and boot attempts are optional.
+# Alternatively, build and attempt to boot the host-matched virtual target.
 ./tools/bootstrap.sh --target cf --boot
 ```
 
-See [Build Guide](docs/BUILD.md) for prerequisites, requirements and detailed commands.
-Do not run these commands expecting guaranteed success: they have not yet been exercised
-against the pinned AOSP tree.
+See the [Build Guide](docs/BUILD.md) for host prerequisites, environment
+configuration and troubleshooting. The build commands are provided for developer
+validation and have not yet been exercised against the reference AOSP tree.
 
 ## Repository layout
 
 ```text
-atlas/                 Hardware-independent product layer
-  products/            AOSP product makefiles
+atlas/                 Common product configuration
+  products/            AOSP product definitions
 device/atlas/           Product registration
-hwdb/                  Target metadata and verification status
-tools/                 Build, staging, virtual boot, packaging
+hwdb/                  Target metadata
+tools/                 Source staging, build, boot and packaging
 tests/static/          Offline consistency checks
-.github/workflows/     Repository-level lightweight CI
-docs/                  Architecture, build, compatibility, roadmap
+.github/workflows/     Repository-level CI
+docs/                  Architecture, build and compatibility guides
 ```
 
-## Project status
+## Help shape Atlas OS
 
-| Stage | Status |
+Developers with an AOSP-capable build environment are particularly welcome.
+Start with a virtual target or the GSI build, then share the outcome through
+an issue or pull request. Successful results and actionable failure reports
+are equally useful.
+
+Priority contribution areas include Android 16 product integration, build
+automation, Cuttlefish boot validation, Treble compatibility research and
+system security.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for report guidelines,
+[ROADMAP.md](ROADMAP.md) for milestones and [STATUS.md](STATUS.md) for the
+technical validation record.
+
+## Documentation
+
+| Guide | Purpose |
 | --- | --- |
-| Source package and Git layout | Provided |
-| Offline consistency checks | Available; results are environment-specific |
-| AOSP build graph resolution | Unverified |
-| Compiled GSI image | Not produced |
-| Cuttlefish successful boot | Not demonstrated |
-| Physical-device compatibility | Unverified |
-
-See [STATUS.md](STATUS.md) for evidence rules and [ROADMAP.md](ROADMAP.md) for milestones.
-
-## Community and security
-
-Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
-For vulnerabilities, follow [SECURITY.md](SECURITY.md).
-This project is independently maintained and is not affiliated with Google.
+| [Architecture](docs/ARCHITECTURE.md) | System design and target separation |
+| [Build guide](docs/BUILD.md) | Host setup and build commands |
+| [Compatibility](docs/COMPATIBILITY.md) | Hardware requirements and test reporting |
+| [Release engineering](docs/RELEASES.md) | Evidence and release requirements |
+| [Security](SECURITY.md) | Responsible reporting and security principles |
 
 ## Maintainer
 
 [Caspianromeo29](https://github.com/Caspianromeo29)
 
-## Licensing
+## License
 
 Repository-authored content is distributed under the [Apache License 2.0](LICENSE),
-except where separately indicated. AOSP components and third-party dependencies
-retain their own licenses; the repository does not redistribute Google's entire AOSP tree.
+except where separately indicated. AOSP and third-party components retain their
+respective licenses. Atlas OS is independently maintained and is not affiliated
+with Google.

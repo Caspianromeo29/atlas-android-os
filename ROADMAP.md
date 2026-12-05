@@ -1,14 +1,24 @@
-# Roadmap
+# Development roadmap
 
-The project proceeds through evidence-based milestones rather than pre-announced release dates.
+Atlas OS welcomes developers who want to help bring the Android 16 integration
+from source to a reproducible build. Milestones are tracked by evidence rather
+than speculative release dates.
 
-- [x] Create a hardware-neutral, transparent source scaffold.
-- [x] Provide separate virtual-device and GSI product definitions.
-- [x] Add automated offline validation and host build scripts.
-- [ ] Resolve Android 16 product inheritance against an actual AOSP checkout.
-- [ ] Pass AOSP configuration validation (`m nothing`).
-- [ ] Produce `system.img` and publish checksums as CI artifacts.
-- [ ] Boot virtual targets and retain device logs.
-- [ ] Establish per-device GSI validation criteria.
-- [ ] Add original system improvements only after reproducible builds are established.
-- [ ] Implement release signing, versioning, and update policy.
+## Available foundation
+
+- [x] Hardware-neutral product configuration and separate build targets.
+- [x] Source staging, build helpers and repository consistency checks.
+- [x] Architecture, build and contribution documentation.
+
+## Next milestones — contributions welcome
+
+- [ ] Resolve Android 16 product inheritance against the reference AOSP checkout.
+- [ ] Complete AOSP configuration validation (`m nothing`).
+- [ ] Produce `system.img` with recorded checksums.
+- [ ] Establish repeatable Cuttlefish boot tests.
+- [ ] Develop per-device GSI validation criteria.
+- [ ] Introduce original system improvements on a reproducible foundation.
+- [ ] Define release signing, versioning and security update policy.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to share progress and
+[STATUS.md](STATUS.md) for the current evidence record.

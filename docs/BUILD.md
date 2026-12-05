@@ -1,22 +1,24 @@
-# Build guide (experimental)
+# Developer build guide
+
+This guide provides an entry point for developers with an AOSP-capable build
+environment. Build integration is the next project milestone; the commands
+below are intended for validation and have not yet been exercised against
+the reference AOSP checkout.
 
 ## Host prerequisites
 
-- Ubuntu Linux 24.04 is the reference platform for the build scripts.
-- Recommended: 64 GB memory, 400+ GB free SSD, 8+ CPU cores, reliable internet.
-- `git`, `repo`, Python 3, `curl`, `rsync`, Java and AOSP host prerequisites.
-- Cuttlefish boot testing also requires accessible KVM and installed host tools.
+- Ubuntu Linux 24.04 reference platform.
+- Recommended: 64 GB RAM, 400+ GB free SSD, 8+ CPU cores and reliable internet.
+- Git, Android `repo`, Python 3, curl, rsync, Java and AOSP host prerequisites.
+- Cuttlefish boot testing also requires accessible KVM and matching host tools.
 
-Use the [official AOSP build documentation](https://source.android.com/docs/setup/build/building)
-for host package installation and system requirements. Verify package versions against
-the selected AOSP release instead of assuming every dependency is stable.
+Follow the [official AOSP build documentation](https://source.android.com/docs/setup/build/building)
+for release-specific dependencies.
 
-## Workspaces
+## Workspace and commands
 
-The repository is **not** the AOSP checkout. It is an overlay containing Atlas-specific
-files. The build script initializes AOSP under `ATLAS_AOSP_DIR` (by default,
-`$HOME/atlas-work/aosp`) and copies only the necessary Atlas files there.
-This avoids placeholder Git URLs and multiple empty project repositories.
+Atlas OS is a source overlay, not a complete AOSP checkout. The bootstrap
+script initializes AOSP in `ATLAS_AOSP_DIR` and stages the Atlas source files.
 
 ```bash
 export ATLAS_AOSP_DIR="$HOME/atlas-work/aosp"
@@ -24,32 +26,21 @@ export ATLAS_RELEASE=trunk_staging
 export ATLAS_VARIANT=userdebug
 export ATLAS_JOBS=8
 
-# First validate repository-owned code.
 python3 tests/static/check.py
-
-# Fetch AOSP android-16.0.0_r4, stage Atlas files, configure and build GSI.
 ./tools/bootstrap.sh --target gsi
-
-# Separate virtual build (automatically chooses the host's architecture).
 ./tools/bootstrap.sh --target cf --skip-sync
-
-# Attempt VM boot only with working KVM and Cuttlefish host binaries.
 ./tools/bootstrap.sh --target cf --skip-sync --boot
 ```
 
-`--target all` compiles both targets sequentially, but does not boot unless `--boot`
-is specified. `--skip-sync` requires an already cloned AOSP checkout.
+Use `--target all` to attempt both builds sequentially. Virtual boot testing
+is optional via `--boot`. Use `--skip-sync` only with a prepared AOSP checkout.
 
-## Expected artifacts
+## Expected artifacts and troubleshooting
 
-Files are written by the AOSP build system to its `out/target/product/<device>/`
-directory. Script logs and hashes are stored in `$ATLAS_AOSP_DIR/atlas-evidence/`.
-No outputs are included with this repository. Use `file`, `sha256sum`, and actual
-build logs to establish what exists before distributing anything.
+A successful build should produce images in the AOSP output directory.
+Logs and hashes are collected under `$ATLAS_AOSP_DIR/atlas-evidence/`.
+If product resolution or compilation fails, inspect the first causal error
+and compare the configuration against AOSP `android-16.0.0_r4`.
 
-## Known limitations
-
-Product inheritance and lunch strings have not been compiled against the target AOSP
-tag. If the AOSP product paths have moved, resolve the error against that exact checkout,
-commit the fix, and provide validation logs. The build helper cannot manufacture missing
-proprietary drivers or physical-device boot permissions.
+Please report results with the source revision, target and sanitized logs.
+No physical-device driver support can be inferred from a virtual build.

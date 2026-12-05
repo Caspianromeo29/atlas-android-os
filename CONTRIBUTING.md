@@ -1,15 +1,29 @@
-# Contributing
+# Contributing to Atlas OS
 
-Thanks for considering contributions to Atlas OS.
+Developers interested in AOSP, Android build engineering, Project Treble,
+virtual devices or system security are welcome. A reproducible failure report
+is just as valuable as a successful build.
 
-1. Open a focused issue describing the bug, platform revision, exact command,
-   expected behavior, observed behavior, and relevant logs (with secrets removed).
-2. Make changes on a branch and keep each pull request focused.
-3. Run `python3 tests/static/check.py`; optionally run `bash -n tools/*.sh`.
-4. When changing an AOSP product configuration, provide output from `m nothing`
-   against the documented base tag, or explicitly state that the change is untested.
-5. Do not fabricate performance numbers, build success, compatibility claims, or logs.
-6. Do not submit proprietary firmware, private signing keys, or code you cannot license.
+## Good places to start
 
-Pull requests may be merged only after maintainers review scope, provenance,
-security impact, and the available verification evidence.
+- Run `python3 tests/static/check.py`.
+- Validate product inheritance with the reference AOSP checkout.
+- Attempt the GSI or Cuttlefish build using [the build guide](docs/BUILD.md).
+- Investigate a specific build error or improve documentation.
+- Contribute an integration fix or a recorded virtual boot result.
+
+## Reporting results
+
+Open an issue with the Atlas commit, exact AOSP revision, host architecture,
+target, command, expected behavior, observed behavior and sanitized logs.
+Include image hashes where available. Clearly distinguish tests actually run
+from proposed behavior.
+
+## Pull requests
+
+Keep changes focused and include their purpose, security impact and validation
+results. For AOSP configuration changes, attach `m nothing` output or state
+which checks still need to be run. Preserve upstream license notices.
+Do not submit proprietary firmware, private signing keys or credentials.
+
+Review is based on technical merit, provenance, and available evidence.

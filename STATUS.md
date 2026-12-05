@@ -1,19 +1,28 @@
-# Verification and development status
+# Development and validation
 
-Atlas OS is **pre-alpha**. The original source package contained text representations
-of files and explicitly reported no compilation or boots. This repository separates
-those files and simplifies the project into a single overlay-based checkout.
+**Developer Preview — source distribution**
 
-| Claim | Status | Required evidence |
+The product definitions, build tooling and offline checks are available for
+developer evaluation. No Android compilation or boot result has been recorded,
+and there is no installable release at this stage.
+
+## Validation milestones
+
+| Milestone | Progress | Evidence to submit |
 | --- | --- | --- |
-| Files materialized into standalone paths | Yes | Repository tree |
-| Offline syntax / contract checks | Run locally and record outputs | CI logs |
-| AOSP `lunch` resolves all products | Not verified | Real `lunch` output |
-| `m nothing` completes | Not verified | Real build log |
-| `system.img` exists | Not verified | Image and SHA-256 |
-| Cuttlefish boots | Not verified | Real `adb` and VM logs |
-| ARM64 GSI works on a physical device | Not verified | Device-specific report and logs |
+| Source layout and product definitions | Available | Repository tree |
+| Repository consistency checks | Available to run | CI or local output |
+| AOSP product integration | Ready for developer validation | `lunch` and `m nothing` output |
+| Image compilation | Awaiting first recorded build | Build log and image SHA-256 |
+| Cuttlefish boot testing | Awaiting first recorded boot | VM logs and `adb` output |
+| Physical compatibility | Open for authorized device research | Device-specific report |
 
-Do not infer build or boot success from the existence of scripts or configuration files.
-Do not change a target status without preserving dated evidence. A booted generic virtual
-image provides no evidence for proprietary physical hardware support.
+## Share a result
+
+Include the Atlas commit, AOSP manifest revision, host architecture, target,
+commands, outcome and relevant sanitized logs. For an image build, include its
+hash. For boot testing, identify the exact image and target.
+
+Both successful runs and reproducible failures help establish the platform's
+actual capabilities. Update verification records only with dated evidence.
+Virtual boot evidence does not establish physical-device compatibility.
