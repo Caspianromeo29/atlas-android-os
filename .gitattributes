@@ -1,0 +1,7 @@
+# Normalize source and documentation line endings.
+* text=auto
+*.sh text eol=lf
+*.mk text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf

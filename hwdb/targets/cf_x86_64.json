@@ -1,0 +1,10 @@
+{
+  "product": "atlas_cf_x86_64_only_phone",
+  "base": "android-16.0.0_r4",
+  "architecture": "x86_64",
+  "kind": "virtual",
+  "build_status": "UNVERIFIED",
+  "boot_status": "UNVERIFIED",
+  "physical_compatibility": "UNVERIFIED",
+  "evidence": []
+}

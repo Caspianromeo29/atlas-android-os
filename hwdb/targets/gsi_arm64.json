@@ -1,0 +1,10 @@
+{
+  "product": "atlas_gsi_arm64",
+  "base": "android-16.0.0_r4",
+  "architecture": "arm64",
+  "kind": "gsi",
+  "build_status": "UNVERIFIED",
+  "boot_status": "UNVERIFIED",
+  "physical_compatibility": "UNVERIFIED",
+  "evidence": []
+}

@@ -1,0 +1,21 @@
+name: Static checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validation:
+    name: Offline repository checks
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Verify syntax and layout
+        run: python3 tests/static/check.py
+      - name: Verify tracked shell scripts
+        run: |
+          for f in tools/*.sh; do bash -n "$f"; done
