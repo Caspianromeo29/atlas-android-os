@@ -1,0 +1,7 @@
+out/
+.repo/
+*.img
+*.log
+__pycache__/
+atlas-evidence/
+dist/
