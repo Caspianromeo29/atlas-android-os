@@ -21,3 +21,9 @@ jobs:
           for f in tools/*.sh; do bash -n "$f"; done
       - name: Test build shell state with mock AOSP
         run: python3 tests/static/test_build_shell.py
+      - name: Test host preflight
+        run: python3 tests/static/test_preflight.py
+      - name: Test compatibility evidence schema
+        run: |
+          python3 -m pip install --user jsonschema==4.23.0
+          python3 tests/static/test_gsi_evidence.py

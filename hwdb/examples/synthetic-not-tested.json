@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "device": {
+    "manufacturer": "Example vendor (fictional)",
+    "model": "Example model (fictional)",
+    "abi": "arm64-v8a",
+    "vendor_api": 34,
+    "vintf_level": null,
+    "kernel": "example only",
+    "partition_layout": "unknown",
+    "boot_chain": {
+      "avb": "unknown",
+      "installation_authorized": false,
+      "recovery_plan": "unknown"
+    }
+  },
+  "image": {
+    "atlas_commit": "0000000000000000000000000000000000000000",
+    "aosp_revision": "example-only",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "observed": {
+    "result": "not_tested",
+    "boot_completed": null,
+    "notes": "Synthetic fixture only; no device or image was tested.",
+    "evidence": []
+  }
+}

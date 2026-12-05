@@ -27,3 +27,5 @@ which checks still need to be run. Preserve upstream license notices.
 Do not submit proprietary firmware, private signing keys or credentials.
 
 Review is based on technical merit, provenance, and available evidence.
+
+Use the [build report issue template](.github/ISSUE_TEMPLATE/build_report.md), or choose Build report when creating an issue. It covers the exact revisions, host, target, commands, first causal error, and sanitized evidence.

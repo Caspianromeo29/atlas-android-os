@@ -21,3 +21,7 @@ See the [official AOSP GSI guide](https://source.android.com/docs/setup/create/g
 for platform requirements. Share results with exact device information and
 sanitized evidence; do not infer compatibility solely from a chipset or a
 successful virtual boot.
+
+## Machine-readable evidence
+
+Use [GSI report schema v1](../hwdb/gsi-report.schema.json) for future authorized device research. The [synthetic fixture](../hwdb/examples/synthetic-not-tested.json) demonstrates the shape only; it is not compatibility evidence. The `synthetic` field must be false for real submissions. Report observed boot outcomes and attach sanitized evidence; schema validation does not prove that evidence is genuine. Install `jsonschema==4.23.0` and run `python3 tests/static/test_gsi_evidence.py` for schema checks.

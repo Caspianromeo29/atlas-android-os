@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Atlas GSI device evidence, v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "synthetic",
+    "device",
+    "image",
+    "observed"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manufacturer",
+        "model",
+        "abi",
+        "vendor_api",
+        "vintf_level",
+        "kernel",
+        "partition_layout",
+        "boot_chain"
+      ],
+      "properties": {
+        "manufacturer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "abi": {
+          "type": "string",
+          "minLength": 1
+        },
+        "vendor_api": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "vintf_level": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "kernel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "partition_layout": {
+          "enum": [
+            "dynamic",
+            "static",
+            "unknown"
+          ]
+        },
+        "boot_chain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "avb",
+            "installation_authorized",
+            "recovery_plan"
+          ],
+          "properties": {
+            "avb": {
+              "enum": [
+                "avb2",
+                "avb1",
+                "none",
+                "unknown"
+              ]
+            },
+            "installation_authorized": {
+              "type": "boolean"
+            },
+            "recovery_plan": {
+              "enum": [
+                "available",
+                "unavailable",
+                "unknown"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "atlas_commit",
+        "aosp_revision",
+        "sha256"
+      ],
+      "properties": {
+        "atlas_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "aosp_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "observed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result",
+        "boot_completed",
+        "notes",
+        "evidence"
+      ],
+      "properties": {
+        "result": {
+          "enum": [
+            "not_tested",
+            "boot_failed",
+            "booted"
+          ]
+        },
+        "boot_completed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "observed": {
+            "properties": {
+              "result": {
+                "const": "booted"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "observed": {
+            "properties": {
+              "boot_completed": {
+                "const": true
+              },
+              "evidence": {
+                "minItems": 1
+              }
+            }
+          },
+          "device": {
+            "properties": {
+              "boot_chain": {
+                "properties": {
+                  "installation_authorized": {
+                    "const": true
+                  },
+                  "recovery_plan": {
+                    "const": "available"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "observed": {
+            "properties": {
+              "result": {
+                "const": "boot_failed"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "observed": {
+            "properties": {
+              "boot_completed": {
+                "const": false
+              },
+              "evidence": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "observed": {
+            "properties": {
+              "result": {
+                "const": "not_tested"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "observed": {
+            "properties": {
+              "boot_completed": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

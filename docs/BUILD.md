@@ -48,3 +48,7 @@ No physical-device driver support can be inferred from a virtual build.
 ## Dedicated build infrastructure
 
 For a manually dispatched GitHub Actions build, see [Cloud and dedicated-runner builds](CLOUD-BUILD.md). Use graph-only validation before full image compilation. No runner is provisioned by the repository.
+
+## Read-only host preflight
+
+Run `./tools/preflight.sh /path/to/existing/build-directory` before a fresh checkout. Add `--boot` only when checking a dedicated virtual boot host. It reports resource and tool checks without requiring AOSP or modifying the host. Run `python3 tests/static/test_preflight.py` for the mocked checks.
